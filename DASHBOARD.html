@@ -4,12 +4,6 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>StudentBuddy</title>
-<meta name="theme-color" content="#6C47FF"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="StudentBuddy"/>
-<link rel="manifest" href="manifest.json"/>
-<link rel="apple-touch-icon" href="icon-192.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -631,7 +625,7 @@ input,select,textarea{font-family:inherit;}
       <div class="sidebar-bottom">
         <div class="user-card" onclick="openFeature('settings')">
           <div class="user-avatar-wrap"><div class="user-avatar" id="sidebar-avatar">🎓</div><div class="user-status-dot"></div></div>
-          <div class="user-info"><div class="user-name" id="sidebar-name">Loading…</div><div class="user-plan">Free plan</div></div>
+          <div class="user-info"><div class="user-name" id="sidebar-name">Loading…</div><div class="user-plan" id="sidebar-plan">Free plan</div></div>
           <button class="user-more-btn" onclick="event.stopPropagation();handleLogout()">↩</button>
         </div>
       </div>
@@ -1370,6 +1364,15 @@ function isPro(){return userPlan==='pro'}
 
 function updateUpgradeBtn(){
   var btn=document.querySelector('.btn-upgrade')
+  var sidebarPlan=document.getElementById('sidebar-plan')
+  var settingsPlan=document.getElementById('settings-plan-badge')
+  if(isPro()){
+    if(sidebarPlan)sidebarPlan.textContent='Pro plan'
+    if(settingsPlan)settingsPlan.textContent='Pro Plan'
+  }else{
+    if(sidebarPlan)sidebarPlan.textContent='Free plan'
+    if(settingsPlan)settingsPlan.textContent='Free Plan'
+  }
   if(!btn)return
   if(isPro()){
     btn.textContent='⭐ Pro'
@@ -1723,9 +1726,6 @@ async function loadDemoMode(){
   if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent='Student'
   if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=currentUser.email
   await loadPlan()
-  if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=currentUser.email
-// ADD THIS LINE:
-var badge=document.getElementById('settings-plan-badge');if(badge){badge.textContent=isPro()?'⭐ Pro Plan':'Free Plan';badge.style.background=isPro()?'#FFF0E8':'var(--purple-light)';badge.style.color=isPro()?'#FF7A3D':'var(--purple)';}
 }
 
 async function loadUserData(){
@@ -1738,10 +1738,6 @@ async function loadUserData(){
   document.getElementById('welcome-msg').textContent=getGreeting()+', '+displayFirst+'! 👋'
   if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent=fullName
   if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=u.email
-  if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent=fullName
-if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=u.email
-// ADD THIS LINE:
-var badge=document.getElementById('settings-plan-badge');if(badge){badge.textContent=isPro()?'⭐ Pro Plan':'Free Plan';badge.style.background=isPro()?'#FFF0E8':'var(--purple-light)';badge.style.color=isPro()?'#FF7A3D':'var(--purple)';}
   if(document.getElementById('settings-first-name'))document.getElementById('settings-first-name').value=firstName
   if(document.getElementById('settings-last-name'))document.getElementById('settings-last-name').value=lastName
   var storedAvatar=meta.avatar_emoji||ls('sb_avatar_'+u.id)
@@ -2599,13 +2595,6 @@ sb.auth.onAuthStateChange(function(event,session){
     init()
   }
 })()
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js')
-      .then(() => console.log('SW registered'))
-      .catch(e => console.log('SW error', e));
-  }
 </script>
 </body>
 </html>
