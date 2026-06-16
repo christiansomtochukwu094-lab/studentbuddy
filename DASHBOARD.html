@@ -4,6 +4,12 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>StudentBuddy</title>
+<meta name="theme-color" content="#6C47FF"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="StudentBuddy"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -81,7 +87,7 @@ input,select,textarea{font-family:inherit;}
 .sidebar.collapsed{width:0;border-right:none;}
 .sidebar-toggle{position:fixed;top:11px;left:11px;z-index:300;width:34px;height:34px;border-radius:9px;background:var(--purple);border:none;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;box-shadow:0 2px 8px rgba(108,71,255,.5);}
 .sidebar-toggle:hover{background:#5537e0;color:#fff;}
-.sidebar-inner{width:var(--sidebar-w);min-width:var(--sidebar-w);display:flex;flex-direction:column;height:100%;padding:16px 0 12px;overflow:hidden;}
+.sidebar-inner{width:var(--sidebar-w);min-width:var(--sidebar-w);display:flex;flex-direction:column;height:100%;padding:16px 0 12px;overflow-y:auto;overflow-x:hidden;}
 .sidebar-logo-row{display:flex;align-items:center;gap:0;padding:0 14px 0 56px;margin-bottom:24px;height:34px;}
 .sidebar-logo{display:flex;align-items:center;gap:9px;font-family:'Nunito',sans-serif;font-weight:900;font-size:17px;color:#fff;text-decoration:none;white-space:nowrap;}
 .sidebar-logo span{background:linear-gradient(135deg,#A78BFA,#6C47FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
@@ -101,7 +107,11 @@ input,select,textarea{font-family:inherit;}
 .nav-item .icon{font-size:17px;width:22px;text-align:center;flex-shrink:0;}
 .nav-divider{height:1px;background:rgba(255,255,255,.06);margin:8px 10px;}
 .sidebar-bottom{padding:10px 10px 4px;border-top:1px solid rgba(255,255,255,.06);margin-top:auto;}
-.user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;cursor:pointer;transition:.15s;white-space:nowrap;}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;cursor:pointer;transition:.15s;white-space:normal;flex-wrap:wrap;}
+@media(max-width:768px){
+  .user-card{white-space:nowrap;min-width:0;}
+  .user-info{min-width:0;flex:1;}
+}
 .user-card:hover{background:rgba(255,255,255,.09);}
 .user-avatar-wrap{position:relative;flex-shrink:0;}
 .user-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid rgba(108,71,255,.5);}
@@ -917,7 +927,7 @@ input,select,textarea{font-family:inherit;}
             <div>
               <div style="font-family:'Nunito',sans-serif;font-size:18px;font-weight:900" id="settings-name-display">Loading…</div>
               <div style="font-size:13px;color:var(--gray)" id="settings-email-display"></div>
-              <div style="display:inline-block;background:var(--purple-light);color:var(--purple);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:4px">Free Plan</div>
+              <div id="settings-plan-badge" style="display:inline-block;background:var(--purple-light);color:var(--purple);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:4px">Free Plan</div>
             </div>
           </div>
           <div class="settings-section">
@@ -1713,6 +1723,9 @@ async function loadDemoMode(){
   if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent='Student'
   if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=currentUser.email
   await loadPlan()
+  if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=currentUser.email
+// ADD THIS LINE:
+var badge=document.getElementById('settings-plan-badge');if(badge){badge.textContent=isPro()?'⭐ Pro Plan':'Free Plan';badge.style.background=isPro()?'#FFF0E8':'var(--purple-light)';badge.style.color=isPro()?'#FF7A3D':'var(--purple)';}
 }
 
 async function loadUserData(){
@@ -1725,6 +1738,10 @@ async function loadUserData(){
   document.getElementById('welcome-msg').textContent=getGreeting()+', '+displayFirst+'! 👋'
   if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent=fullName
   if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=u.email
+  if(document.getElementById('settings-name-display'))document.getElementById('settings-name-display').textContent=fullName
+if(document.getElementById('settings-email-display'))document.getElementById('settings-email-display').textContent=u.email
+// ADD THIS LINE:
+var badge=document.getElementById('settings-plan-badge');if(badge){badge.textContent=isPro()?'⭐ Pro Plan':'Free Plan';badge.style.background=isPro()?'#FFF0E8':'var(--purple-light)';badge.style.color=isPro()?'#FF7A3D':'var(--purple)';}
   if(document.getElementById('settings-first-name'))document.getElementById('settings-first-name').value=firstName
   if(document.getElementById('settings-last-name'))document.getElementById('settings-last-name').value=lastName
   var storedAvatar=meta.avatar_emoji||ls('sb_avatar_'+u.id)
@@ -2582,6 +2599,13 @@ sb.auth.onAuthStateChange(function(event,session){
     init()
   }
 })()
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('SW registered'))
+      .catch(e => console.log('SW error', e));
+  }
 </script>
 </body>
 </html>
