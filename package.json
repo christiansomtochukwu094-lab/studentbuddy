@@ -1,0 +1,9 @@
+{
+  "name": "studentbuddy",
+  "version": "1.0.0",
+  "description": "AI-powered study platform for students",
+  "private": true,
+  "scripts": {
+    "start": "echo 'Static site - no build needed'"
+  }
+}
